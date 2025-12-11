@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轮胎商城 - 专业轮胎购买平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --card-shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            color: var(--dark);
+            background-color: #f9fafc;
+            line-height: 1.6;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* ========== PLC控制面板 ========== */
+        .plc-control-panel {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            width: 280px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            z-index: 999;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            transform: translateX(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .plc-control-panel.collapsed {
+            transform: translateX(calc(100% - 50px));
+        }
+        
+        .plc-panel-toggle {
+            position: absolute;
+            left: -35px;
+            top: 15px;
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px 0 0 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: -4px 0 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .plc-panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .plc-panel-title i {
+            color: var(--primary);
+        }
+        
+        .plc-status-indicators {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .plc-status-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .status-light {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            margin-bottom: 5px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .status-light.active {
+            background-color: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.4);
+        }
+        
+        .status-light.warning {
+            background-color: #ffc107;
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.4);
+        }
+        
+        .status-light.danger {
+            background-color: #dc3545;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.4);
+        }
+        
+        .status-label {
+            font-size: 0.75rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        .plc-control-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .plc-btn {
+            padding: 8px 6px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .plc-btn.start {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .plc-btn.start:hover:not(:disabled) {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .plc-btn.stop {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .plc-btn.stop:hover:not(:disabled) {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+        }
+        
+        .plc-btn.reset {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .plc-btn.reset:hover:not(:disabled) {
+            background-color: #138496;
+            transform: translateY(-2px);
+        }
+        
+        .plc-btn.emergency {
+            background-color: #dc3545;
+            color: white;
+            grid-column: span 2;
+        }
+        
+        .plc-btn.emergency:hover:not(:disabled) {
+            background-color: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .plc-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .plc-system-status {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .plc-status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .plc-status-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .plc-status-value {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .plc-status-value.running {
+            color: #28a745;
+        }
+        
+        .plc-status-value.stopped {
+            color: #dc3545;
+        }
+        
+        .plc-auto-start-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--light-gray);
+            font-size: 0.8rem;
+        }
+        
+        .auto-start-label {
+            font-weight: 500;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .auto-start-label i {
+            color: #17a2b8;
+            font-size: 0.9rem;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #17a2b8;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+        
+        /* ========== 头部样式 ========== */
+        header {
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            background-color: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 1rem;
+            position: relative;
+            padding: 5px 0;
+            transition: var(--transition);
+        }
+        
+        nav a:hover, nav a.active {
+            color: var(--primary);
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+        
+        nav a:hover::after, nav a.active::after {
+            width: 100%;
+        }
+        
+        .cart-icon {
+            position: relative;
+            font-size: 1.3rem;
+            color: var(--dark);
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* ========== 步骤指示器 ========== */
+        .step-progress {
+            display: flex;
+            justify-content: center;
+            margin: 40px auto;
+            position: relative;
+            max-width: 800px;
+        }
+        
+        .step-progress::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: var(--light-gray);
+            z-index: 1;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            background-color: #f9fafc;
+            padding: 0 15px;
+            cursor: pointer;
+        }
+        
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            border: 3px solid var(--light-gray);
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 12px;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+        
+        .step.active .step-icon {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .step.completed .step-icon {
+            background-color: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+        
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .step.completed .step-label {
+            color: var(--success);
+        }
+        
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            height: 3px;
+            background-color: var(--primary);
+            z-index: 2;
+            transition: width 0.5s ease;
+        }
+        
+        /* ========== 页面容器 ========== */
+        .page-container {
+            position: relative;
+            min-height: calc(100vh - 200px);
+            overflow: hidden;
+        }
+        
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* ========== 浏览页面 ========== */
+        .page-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+            text-align: center;
+        }
+        
+        .page-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray);
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .filter-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 40px;
+        }
+        
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .filter-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            background-color: white;
+            font-size: 0.95rem;
+            color: var(--dark);
+            transition: var(--transition);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        .product-card {
+            background-color: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--card-shadow-hover);
+        }
+        
+        .product-image {
+            height: 180px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .product-card:hover .product-image img {
+            transform: scale(1.05);
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--accent);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+        
+        .product-info {
+            padding: 24px;
+        }
+        
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .product-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            height: 40px;
+            overflow: hidden;
+        }
+        
+        .product-specs {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .spec-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .spec-label {
+            display: block;
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+        
+        .spec-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .price-updated {
+            animation: priceUpdate 0.4s ease;
+        }
+        
+        @keyframes priceUpdate {
+            0% { transform: scale(1.1); color: var(--accent); }
+            100% { transform: scale(1); color: var(--primary); }
+        }
+        
+        .original-price {
+            text-decoration: line-through;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-left: 5px;
+        }
+        
+        /* ========== 按钮样式 ========== */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(0, 0); opacity: 0.5; }
+            100% { transform: scale(20, 20); opacity: 0; }
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background-color: #e11575;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #3ab4d9;
+            transform: translateY(-2px);
+        }
+        
+        .continue-btn {
+            display: block;
+            margin: 40px auto 60px;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+        }
+        
+        /* ========== 下单支付页面 ========== */
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .order-summary, .shipping-info, .payment-method {
+            background-color: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-details {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        
+        .item-image {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .item-specs {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .item-price {
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .form-group {
+            margin-bottom: 22px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            color: var(--dark);
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .payment-option.selected {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .payment-option input {
+            width: auto;
+            margin-right: 15px;
+        }
+        
+        .payment-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            color: var(--primary);
+        }
+        
+        /* ========== 安装费用计算器 ========== */
+        .calculator-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 4px solid var(--success);
+        }
+        
+        .calculator-result {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* ========== 订单总计 ========== */
+        .order-total {
+            background-color: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 120px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .total-row.final {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: none;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 2px solid var(--light-gray);
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+        
+        /* ========== 支付成功页面 ========== */
+        .success-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--success) 0%, #3ab4d9 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(76, 201, 240, 0.3);
+        }
+        
+        .success-title {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .success-message {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+        
+        .order-details {
+            background-color: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        /* ========== 购物车侧边栏 ========== */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            padding: 25px;
+            overflow-y: auto;
+        }
+        
+        .cart-sidebar.active {
+            right: 0;
+        }
+        
+        .cart-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        
+        .cart-overlay.active {
+            display: block;
+        }
+        
+        /* ========== 骨架屏加载动画 ========== */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* ========== 产品对比勾选框 ========== */
+        .compare-checkbox {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 3;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .product-card:hover .compare-checkbox {
+            opacity: 0.8;
+        }
+        
+        .compare-checkbox:checked {
+            opacity: 1;
+        }
+        
+        /* ========== 智能地址填充按钮 ========== */
+        .address-fill-btn {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+        }
+        
+        /* ========== 空购物车状态 ========== */
+        .empty-cart-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-cart-icon {
+            font-size: 3rem;
+            color: var(--light-gray);
+            margin-bottom: 15px;
+        }
+        
+        /* ========== 响应式调整 ========== */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            .step-progress {
+                margin: 30px auto;
+            }
+            
+            .step {
+                padding: 0 10px;
+            }
+            
+            .step-icon {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            
+            .success-title {
+                font-size: 2rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .cart-sidebar {
+                width: 100%;
+                max-width: 380px;
+            }
+            
+            /* PLC控制面板在移动端调整 */
+            .plc-control-panel {
+                width: 250px;
+                right: 10px;
+                top: 80px;
+                padding: 12px;
+            }
+            
+            .plc-control-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .plc-btn.emergency {
+                grid-column: 1;
+            }
+        }
+        
+        /* ========== 动画效果 ========== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* ========== 页脚 ========== */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 60px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            color: white;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section ul li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-section a {
+            color: #b0b7c3;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-section a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b0b7c3;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- PLC控制面板 -->
+    <div class="plc-control-panel" id="plc-control-panel">
+        <div class="plc-panel-toggle" id="plc-panel-toggle">
+            <i class="fas fa-sliders-h"></i>
+        </div>
+        
+        <div class="plc-panel-title">
+            <span><i class="fas fa-industry"></i> PLC控制系统</span>
+        </div>
+        
+        <div class="plc-status-indicators">
+            <div class="plc-status-indicator">
+                <div class="status-light" id="start-light"></div>
+                <div class="status-label">启动</div>
+            </div>
+            <div class="plc-status-indicator">
+                <div class="status-light" id="stop-light"></div>
+                <div class="status-label">停止</div>
+            </div>
+        </div>
+        
+        <div class="plc-control-buttons">
+            <button class="plc-btn start" id="start-btn">
+                <i class="fas fa-play"></i> 启动
+            </button>
+            <button class="plc-btn stop" id="stop-btn">
+                <i class="fas fa-stop"></i> 停止
+            </button>
+            <button class="plc-btn reset" id="reset-btn">
+                <i class="fas fa-redo"></i> 复位
+            </button>
+            <button class="plc-btn emergency" id="emergency-btn">
+                <i class="fas fa-exclamation-triangle"></i> 急停
+            </button>
+        </div>
+        
+        <div class="plc-system-status">
+            <div class="plc-status-item">
+                <span>系统状态:</span>
+                <span class="plc-status-value" id="system-status">运行</span>
+            </div>
+            <div class="plc-status-item">
+                <span>订单状态:</span>
+                <span class="plc-status-value" id="order-status">待开始</span>
+            </div>
+            <div class="plc-status-item">
+                <span>购物车:</span>
+                <span class="plc-status-value" id="plc-cart-count">0</span>
+            </div>
+        </div>
+        
+        <div class="plc-auto-start-toggle">
+            <div class="auto-start-label">
+                <i class="fas fa-robot"></i> 自启动
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="auto-start-toggle" checked>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+    
+    <!-- 头部导航 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo" data-page="browse">
+                    <div class="logo-icon">
+                        <i class="fas fa-tire-pressure-warning"></i>
+                    </div>
+                    <span>轮胎商城</span>
+                </a>
+                
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active" data-page="browse">浏览轮胎</a></li>
+                        <li><a href="#" data-page="checkout">下单支付</a></li>
+                        <li><a href="#" data-page="success">支付成功</a></li>
+                        <li><a href="#" id="cart-icon-link"><i class="fas fa-shopping-cart cart-icon"><span class="cart-count">0</span></i></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 步骤指示器 -->
+    <div class="container">
+        <div class="step-progress">
+            <div class="progress-line" id="progress-line"></div>
+            <div class="step active" id="step1">
+                <div class="step-icon">1</div>
+                <div class="step-label">浏览商品</div>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-icon">2</div>
+                <div class="step-label">下单支付</div>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-icon">3</div>
+                <div class="step-label">支付成功</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面内容容器 -->
+    <div class="page-container">
+        <!-- 浏览页面 -->
+        <section id="browse-page" class="page active">
+            <div class="container">
+                <h1 class="page-title">精选优质轮胎</h1>
+                <p class="page-subtitle">我们提供各种类型的高性能轮胎，满足您不同的驾驶需求。从夏季轮胎到冬季专用，总有一款适合您。</p>
+                
+                <div class="filter-section fade-in">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="tire-type">轮胎类型</label>
+                            <select id="tire-type" class="filter-select">
+                                <option value="">全部类型</option>
+                                <option value="summer">夏季轮胎</option>
+                                <option value="winter">冬季轮胎</option>
+                                <option value="all-season">全季节轮胎</option>
+                                <option value="performance">高性能轮胎</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="tire-size">轮胎尺寸</label>
+                            <select id="tire-size" class="filter-select">
+                                <option value="">全部尺寸</option>
+                                <option value="16">16英寸</option>
+                                <option value="17">17英寸</option>
+                                <option value="18">18英寸</option>
+                                <option value="19">19英寸</option>
+                                <option value="20">20英寸</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="price-range">价格范围</label>
+                            <select id="price-range" class="filter-select">
+                                <option value="">全部价格</option>
+                                <option value="0-500">¥500以下</option>
+                                <option value="500-1000">¥500-¥1000</option>
+                                <option value="1000-1500">¥1000-¥1500</option>
+                                <option value="1500+">¥1500以上</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <button class="btn btn-primary" id="apply-filters" style="width: 100%; padding: 14px;">
+                                <i class="fas fa-filter"></i> 应用筛选
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="products-grid">
+                    <!-- 轮胎产品1 -->
+                    <div class="product-card fade-in">
+                        <input type="checkbox" class="compare-checkbox" data-product-id="1">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="米其林 Pilot Sport 4 夏季轮胎">
+                            <div class="product-badge">热卖</div>
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">米其林 Pilot Sport 4</h3>
+                            <p class="product-description">高性能夏季轮胎，提供卓越的抓地力和操控性，适合运动型车辆。</p>
+                            <div class="product-specs">
+                                <div class="spec-item">
+                                    <span class="spec-label">尺寸</span>
+                                    <span class="spec-value">18英寸</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">类型</span>
+                                    <span class="spec-value">夏季</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">速度等级</span>
+                                    <span class="spec-value">Y级</span>
+                                </div>
+                            </div>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="price">¥1,280</span>
+                                    <span class="original-price">¥1,450</span>
+                                </div>
+                                <button class="btn btn-accent buy-btn" data-product-id="1" data-product="米其林 Pilot Sport 4" data-price="1280" data-size="18英寸" data-type="夏季轮胎" data-image="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <i class="fas fa-cart-plus"></i> 加入购物车
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 轮胎产品2 -->
+                    <div class="product-card fade-in">
+                        <input type="checkbox" class="compare-checkbox" data-product-id="2">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="普利司通 Turanza T005 全季节轮胎">
+                            <div class="product-badge">新品</div>
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">普利司通 Turanza T005</h3>
+                            <p class="product-description">全季节舒适型轮胎，提供安静舒适的驾驶体验和良好的湿地性能。</p>
+                            <div class="product-specs">
+                                <div class="spec-item">
+                                    <span class="spec-label">尺寸</span>
+                                    <span class="spec-value">17英寸</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">类型</span>
+                                    <span class="spec-value">全季节</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">速度等级</span>
+                                    <span class="spec-value">V级</span>
+                                </div>
+                            </div>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="price">¥850</span>
+                                </div>
+                                <button class="btn btn-accent buy-btn" data-product-id="2" data-product="普利司通 Turanza T005" data-price="850" data-size="17英寸" data-type="全季节轮胎" data-image="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <i class="fas fa-cart-plus"></i> 加入购物车
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 轮胎产品3 -->
+                    <div class="product-card fade-in">
+                        <input type="checkbox" class="compare-checkbox" data-product-id="3">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="诺基亚 Hakkapeliitta R3 冬季轮胎">
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">诺基亚 Hakkapeliitta R3</h3>
+                            <p class="product-description">顶级冬季轮胎，专为极寒条件设计，提供卓越的雪地和冰面抓地力。</p>
+                            <div class="product-specs">
+                                <div class="spec-item">
+                                    <span class="spec-label">尺寸</span>
+                                    <span class="spec-value">16英寸</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">类型</span>
+                                    <span class="spec-value">冬季</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">速度等级</span>
+                                    <span class="spec-value">T级</span>
+                                </div>
+                            </div>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="price">¥1,150</span>
+                                </div>
+                                <button class="btn btn-accent buy-btn" data-product-id="3" data-product="诺基亚 Hakkapeliitta R3" data-price="1150" data-size="16英寸" data-type="冬季轮胎" data-image="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <i class="fas fa-cart-plus"></i> 加入购物车
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 轮胎产品4 -->
+                    <div class="product-card fade-in">
+                        <input type="checkbox" class="compare-checkbox" data-product-id="4">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="固特异 Eagle F1 SUV 全季节轮胎">
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">固特异 Eagle F1 SUV</h3>
+                            <p class="product-description">高性能SUV轮胎，提供出色的操控性和湿地抓地力，适合城市SUV。</p>
+                            <div class="product-specs">
+                                <div class="spec-item">
+                                    <span class="spec-label">尺寸</span>
+                                    <span class="spec-value">20英寸</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">类型</span>
+                                    <span class="spec-value">全季节</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">速度等级</span>
+                                    <span class="spec-value">W级</span>
+                                </div>
+                            </div>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="price">¥1,650</span>
+                                    <span class="original-price">¥1,890</span>
+                                </div>
+                                <button class="btn btn-accent buy-btn" data-product-id="4" data-product="固特异 Eagle F1 SUV" data-price="1650" data-size="20英寸" data-type="全季节轮胎" data-image="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                                    <i class="fas fa-cart-plus"></i> 加入购物车
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 安装费用计算器 -->
+                <div class="calculator-box fade-in">
+                    <h4 style="margin-top: 0; color: var(--dark);"><i class="fas fa-calculator"></i> 安装费用估算</h4>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">需要安装的轮胎数量:</label>
+                    <input type="number" id="tire-count" min="0" max="8" value="0" style="width: 100%; padding: 12px; border: 1px solid var(--light-gray); border-radius: 8px; margin-bottom: 10px; font-size: 1rem;">
+                    <div class="calculator-result" id="installation-cost">预估安装费: ¥0</div>
+                </div>
+                
+                <button class="btn btn-primary continue-btn" id="continue-to-checkout">
+                    继续前往支付 <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+        
+        <!-- 下单支付页面 -->
+        <section id="checkout-page" class="page">
+            <div class="container">
+                <h1 class="page-title">订单确认与支付</h1>
+                <p class="page-subtitle">请确认您的订单信息并填写收货地址，选择支付方式完成购买。</p>
+                
+                <div class="checkout-container">
+                    <div class="order-details-section">
+                        <div class="order-summary fade-in">
+                            <h2 class="section-title">订单摘要</h2>
+                            <div id="order-items-container">
+                                <!-- 购物车为空时的提示 -->
+                                <div class="empty-cart-message">
+                                    <div class="empty-cart-icon">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <p>您的购物车是空的</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="shipping-info fade-in">
+                            <h2 class="section-title">收货信息</h2>
+                            <div class="form-group">
+                                <label for="full-name">收货人姓名</label>
+                                <input type="text" id="full-name" placeholder="请输入收货人姓名">
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="phone">手机号码</label>
+                                    <input type="tel" id="phone" placeholder="请输入手机号码">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="email">电子邮箱</label>
+                                    <input type="email" id="email" placeholder="请输入电子邮箱（用于接收订单信息）">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="address">收货地址</label>
+                                <textarea id="address" rows="3" placeholder="请输入街道、小区、门牌号等详细地址"></textarea>
+                                <button class="btn btn-secondary address-fill-btn" id="address-suggestion">
+                                    <i class="fas fa-magic"></i> 智能填充地址
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="payment-method fade-in">
+                            <h2 class="section-title">支付方式</h2>
+                            <div class="payment-options">
+                                <div class="payment-option selected" data-method="alipay">
+                                    <input type="radio" id="alipay" name="payment" checked>
+                                    <div class="payment-icon"><i class="fab fa-alipay"></i></div>
+                                    <div>
+                                        <div style="font-weight: 600;">支付宝支付</div>
+                                        <div style="font-size: 0.9rem; color: var(--gray);">推荐使用，安全快捷</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="payment-option" data-method="wechat">
+                                    <input type="radio" id="wechat" name="payment">
+                                    <div class="payment-icon"><i class="fab fa-weixin"></i></div>
+                                    <div>
+                                        <div style="font-weight: 600;">微信支付</div>
+                                        <div style="font-size: 0.9rem; color: var(--gray);">便捷的移动支付方式</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="payment-option" data-method="card">
+                                    <input type="radio" id="card" name="payment">
+                                    <div class="payment-icon"><i class="far fa-credit-card"></i></div>
+                                    <div>
+                                        <div style="font-weight: 600;">银行卡支付</div>
+                                        <div style="font-size: 0.9rem; color: var(--gray);">支持信用卡和储蓄卡</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-total fade-in">
+                        <h2 class="section-title">订单总计</h2>
+                        
+                        <div class="total-row">
+                            <span>商品总价</span>
+                            <span id="subtotal-price">¥0</span>
+                        </div>
+                        
+                        <div class="total-row">
+                            <span>配送费用</span>
+                            <span id="shipping-price">¥0</span>
+                        </div>
+                        
+                        <div class="total-row">
+                            <span>安装服务</span>
+                            <span id="installation-price">¥0</span>
+                        </div>
+                        
+                        <div class="total-row">
+                            <span>优惠折扣</span>
+                            <span id="discount-price" style="color: var(--success);">-¥0</span>
+                        </div>
+                        
+                        <div class="total-row final">
+                            <span>应付总额</span>
+                            <span id="total-price">¥0</span>
+                        </div>
+                        
+                        <button class="btn btn-success checkout-btn" id="confirm-payment" disabled>
+                            <i class="fas fa-lock"></i> 确认支付 ¥0
+                        </button>
+                        
+                        <div style="margin-top: 20px; font-size: 0.9rem; color: var(--gray); text-align: center;">
+                            点击"确认支付"即表示您同意我们的<a href="#" style="color: var(--primary);">服务条款</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-secondary continue-btn" id="back-to-browse">
+                    <i class="fas fa-arrow-left"></i> 返回浏览商品
+                </button>
+            </div>
+        </section>
+        
+        <!-- 支付成功页面 -->
+        <section id="success-page" class="page">
+            <div class="container">
+                <div class="success-container">
+                    <div class="success-icon pulse">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    
+                    <h1 class="success-title">支付成功！</h1>
+                    
+                    <p class="success-message">
+                        您的订单已支付成功，我们将尽快为您安排发货。您将收到一封包含订单详情的确认邮件。您可以随时在"我的订单"中查看订单状态。
+                    </p>
+                    
+                    <div class="order-details fade-in" style="position: relative;">
+                        <!-- 展会场景装饰图 -->
+                        <div style="position: absolute; top: 0; right: 0; width: 100px; height: 100px; overflow: hidden; border-radius: 0 16px 0 16px; opacity: 0.1;">
+                            <img src="https://images.unsplash.com/photo-1542744095-fcf48d80b0fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="轮胎服务场景" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        
+                        <h2 class="section-title" style="text-align: left;">订单详情</h2>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label">订单编号</span>
+                            <span id="order-number">TY20230527001</span>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label">支付金额</span>
+                            <span style="color: var(--primary); font-weight: 700;" id="success-total">¥0</span>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label">支付时间</span>
+                            <span id="payment-time"></span>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label">支付方式</span>
+                            <span id="payment-method">支付宝支付</span>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label">收货地址</span>
+                            <span id="success-address"></span>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label">预计送达</span>
+                            <span id="delivery-date"></span>
+                        </div>
+                        
+                        <!-- 订单商品列表 -->
+                        <div id="success-order-items" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--light-gray);">
+                            <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--dark);">商品清单</h3>
+                            <div class="empty-cart-message" style="padding: 10px;">
+                                <p>暂无商品信息</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons fade-in">
+                        <button class="btn btn-primary" id="continue-shopping">
+                            <i class="fas fa-shopping-cart"></i> 继续购物
+                        </button>
+                        <button class="btn btn-secondary" id="view-order">
+                            <i class="fas fa-file-invoice"></i> 查看订单详情
+                        </button>
+                        <button class="btn btn-secondary" id="download-invoice">
+                            <i class="fas fa-download"></i> 下载电子发票
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- 购物车侧边栏 -->
+    <div class="cart-sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <h3 style="margin: 0;"><i class="fas fa-shopping-cart"></i> 我的购物车</h3>
+            <button class="btn btn-secondary" id="close-cart" style="padding: 5px 10px;"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cart-items-container">
+            <!-- 购物车为空时的提示 -->
+            <div class="empty-cart-message">
+                <div class="empty-cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <p>购物车是空的</p>
+                <button class="btn btn-primary" id="continue-shopping-from-sidebar" style="margin-top: 15px;">
+                    <i class="fas fa-store"></i> 去逛逛
+                </button>
+            </div>
+        </div>
+        <div style="margin-top: 20px; border-top: 2px solid var(--light-gray); padding-top: 20px;">
+            <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600;">
+                <span>总计:</span>
+                <span id="cart-sidebar-total">¥0</span>
+            </div>
+            <button class="btn btn-success" style="width: 100%; margin-top: 20px;" id="go-to-checkout-from-sidebar" disabled>
+                <i class="fas fa-lock"></i> 去结算
+            </button>
+        </div>
+    </div>
+    
+    <!-- 购物车遮罩层 -->
+    <div class="cart-overlay"></div>
+    
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>轮胎商城</h3>
+                    <p style="color: #b0b7c3; margin-top: 10px;">专业轮胎销售平台，提供各类高品质轮胎，满足您的驾驶需求。</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>快捷链接</h3>
+                    <ul>
+                        <li><a href="#">关于我们</a></li>
+                        <li><a href="#">联系我们</a></li>
+                        <li><a href="#">隐私政策</a></li>
+                        <li><a href="#">服务条款</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>客户服务</h3>
+                    <ul>
+                        <li><a href="#">帮助中心</a></li>
+                        <li><a href="#">配送政策</a></li>
+                        <li><a href="#">退货政策</a></li>
+                        <li><a href="#">安装服务</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>联系我们</h3>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> 400-123-4567</li>
+                        <li><i class="fas fa-envelope"></i> service@tiremall.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 北京市朝阳区轮胎商城大厦</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2023 轮胎商城 版权所有 | 设计用于演示目的
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ========== 核心数据 ==========
+        let cart = []; // 初始为空数组
+        
+        let currentOrder = {
+            shippingInfo: {},
+            paymentMethod: 'alipay'
+        };
+        
+        let comparedProducts = new Set();
+        
+        // ========== PLC系统状态 ==========
+        let plcSystem = {
+            isRunning: true, // 系统是否运行中
+            isStopped: false, // 系统是否停止
+            emergencyStop: false, // 是否急停状态
+            currentPage: 'browse', // 当前页面
+            autoStartEnabled: true, // 支付成功自启动是否启用
+            startTime: new Date(), // 系统启动时间
+            lastOperation: new Date() // 最后操作时间
+        };
+        
+        // ========== 页面加载完成后初始化 ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const pages = document.querySelectorAll('.page');
+            const navLinks = document.querySelectorAll('nav a[data-page]');
+            const steps = document.querySelectorAll('.step');
+            const progressLine = document.getElementById('progress-line');
+            const logo = document.querySelector('.logo');
+            const cartIconLink = document.getElementById('cart-icon-link');
+            const cartSidebar = document.querySelector('.cart-sidebar');
+            const cartOverlay = document.querySelector('.cart-overlay');
+            
+            // PLC控制面板元素
+            const plcPanel = document.getElementById('plc-control-panel');
+            const plcPanelToggle = document.getElementById('plc-panel-toggle');
+            const startBtn = document.getElementById('start-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const emergencyBtn = document.getElementById('emergency-btn');
+            const startLight = document.getElementById('start-light');
+            const stopLight = document.getElementById('stop-light');
+            const systemStatusText = document.getElementById('system-status');
+            const orderStatusText = document.getElementById('order-status');
+            const plcCartCount = document.getElementById('plc-cart-count');
+            const autoStartToggle = document.getElementById('auto-start-toggle');
+            
+            // ========== PLC控制功能 ==========
+            
+            // 初始化PLC系统状态
+            function initPLCSystem() {
+                // 从本地存储加载自启动设置
+                const savedAutoStart = localStorage.getItem('plcAutoStartEnabled');
+                if (savedAutoStart !== null) {
+                    plcSystem.autoStartEnabled = savedAutoStart === 'true';
+                    autoStartToggle.checked = plcSystem.autoStartEnabled;
+                }
+                
+                updatePLCStatus();
+                updatePLCButtons();
+            }
+            
+            // 更新PLC状态显示
+            function updatePLCStatus() {
+                // 更新指示灯
+                if (plcSystem.isRunning && !plcSystem.emergencyStop) {
+                    startLight.className = 'status-light active';
+                    stopLight.className = 'status-light';
+                    systemStatusText.textContent = '运行';
+                    systemStatusText.className = 'plc-status-value running';
+                } else if (plcSystem.isStopped) {
+                    startLight.className = 'status-light';
+                    stopLight.className = 'status-light warning';
+                    systemStatusText.textContent = '停止';
+                    systemStatusText.className = 'plc-status-value stopped';
+                } else if (plcSystem.emergencyStop) {
+                    startLight.className = 'status-light';
+                    stopLight.className = 'status-light danger';
+                    systemStatusText.textContent = '急停';
+                    systemStatusText.className = 'plc-status-value stopped';
+                }
+                
+                // 更新订单状态
+                if (cart.length > 0 && plcSystem.currentPage === 'checkout') {
+                    orderStatusText.textContent = '处理中';
+                } else if (plcSystem.currentPage === 'success') {
+                    orderStatusText.textContent = '完成';
+                } else if (cart.length > 0) {
+                    orderStatusText.textContent = '有商品';
+                } else {
+                    orderStatusText.textContent = '待开始';
+                }
+                
+                // 更新购物车数量
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                plcCartCount.textContent = totalItems;
+                
+                // 更新最后操作时间
+                plcSystem.lastOperation = new Date();
+            }
+            
+            // 更新PLC按钮状态
+            function updatePLCButtons() {
+                if (plcSystem.emergencyStop) {
+                    // 急停状态下，只能按启动按钮
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    resetBtn.disabled = true;
+                    emergencyBtn.disabled = true;
+                    return;
+                }
+                
+                if (plcSystem.isRunning) {
+                    // 运行状态下，可以停止和急停
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    resetBtn.disabled = false;
+                    emergencyBtn.disabled = false;
+                } else if (plcSystem.isStopped) {
+                    // 停止状态下，可以启动和急停
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    resetBtn.disabled = false;
+                    emergencyBtn.disabled = false;
+                }
+            }
+            
+            // PLC启动功能
+            function startPLCSystem() {
+                if (plcSystem.emergencyStop) {
+                    // 从急停状态恢复
+                    plcSystem.emergencyStop = false;
+                }
+                
+                plcSystem.isRunning = true;
+                plcSystem.isStopped = false;
+                
+                updatePLCStatus();
+                updatePLCButtons();
+                
+                showToast('系统已启动', 'success');
+                console.log('PLC系统启动 - 对应点位: qdan_2');
+                
+                // 记录操作日志
+                logPLCOperation('系统启动');
+            }
+            
+            // PLC停止功能
+            function stopPLCSystem() {
+                plcSystem.isRunning = false;
+                plcSystem.isStopped = true;
+                
+                updatePLCStatus();
+                updatePLCButtons();
+                
+                showToast('系统已停止', 'warning');
+                console.log('PLC系统停止 - 对应点位: tzan_2');
+                
+                // 记录操作日志
+                logPLCOperation('系统停止');
+            }
+            
+            // PLC复位功能
+            function resetPLCSystem() {
+                // 显示复位确认
+                if (confirm('确定要复位系统吗？这将清空购物车并重置所有表单。')) {
+                    // 清空购物车
+                    cart = [];
+                    
+                    // 重置表单
+                    document.getElementById('full-name').value = '';
+                    document.getElementById('phone').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('address').value = '';
+                    
+                    // 重置安装费用计算器
+                    document.getElementById('tire-count').value = 0;
+                    
+                    // 回到浏览页面
+                    showPage('browse');
+                    
+                    // 更新所有显示
+                    updateCartCount();
+                    updateCartSidebar();
+                    updateOrderPage();
+                    updateCheckoutButton();
+                    updateInstallationCalculator();
+                    
+                    updatePLCStatus();
+                    updatePLCButtons();
+                    
+                    showToast('系统已复位', 'info');
+                    console.log('PLC系统复位 - 对应点位: fwan_2');
+                    
+                    // 记录操作日志
+                    logPLCOperation('系统复位');
+                }
+            }
+            
+            // PLC急停功能
+            function emergencyStopPLC() {
+                plcSystem.emergencyStop = true;
+                plcSystem.isRunning = false;
+                plcSystem.isStopped = true;
+                
+                // 强制回到浏览页面
+                showPage('browse');
+                
+                updatePLCStatus();
+                updatePLCButtons();
+                
+                // 显示紧急警报
+                alert('⚠️ 紧急停止已激活！');
+                showToast('系统紧急停止', 'error');
+                console.log('PLC系统急停 - 对应点位: jian_2');
+                
+                // 记录操作日志
+                logPLCOperation('系统急停');
+            }
+            
+            // 支付成功自动启动功能
+            function autoStartAfterPayment() {
+                if (!plcSystem.autoStartEnabled) {
+                    console.log('自启动功能已禁用，不执行自动启动');
+                    return;
+                }
+                
+                // 如果系统当前是停止状态，自动启动
+                if (plcSystem.isStopped || plcSystem.emergencyStop) {
+                    console.log('检测到支付成功，执行自动启动...');
+                    
+                    // 延迟1秒后自动启动，让用户看到支付成功页面
+                    setTimeout(() => {
+                        startPLCSystem();
+                        
+                        // 显示提示信息
+                        showToast('系统已自动启动，准备处理下一个订单', 'success');
+                        
+                        // 记录自启动日志
+                        logPLCOperation('支付成功自启动');
+                    }, 1000);
+                } else {
+                    console.log('系统已在运行状态，无需自动启动');
+                }
+            }
+            
+            // 切换自启动设置
+            function toggleAutoStart() {
+                plcSystem.autoStartEnabled = !plcSystem.autoStartEnabled;
+                
+                // 保存到本地存储
+                localStorage.setItem('plcAutoStartEnabled', plcSystem.autoStartEnabled);
+                
+                const statusText = plcSystem.autoStartEnabled ? '已启用' : '已禁用';
+                showToast(`支付成功自启动功能${statusText}`, 'info');
+                
+                // 记录设置变更
+                logPLCOperation(`自启动功能${statusText}`);
+            }
+            
+            // 记录PLC操作日志
+            function logPLCOperation(operation) {
+                const now = new Date();
+                const timestamp = now.toISOString();
+                const logEntry = {
+                    timestamp: timestamp,
+                    operation: operation,
+                    systemState: {
+                        isRunning: plcSystem.isRunning,
+                        isStopped: plcSystem.isStopped,
+                        emergencyStop: plcSystem.emergencyStop,
+                        autoStartEnabled: plcSystem.autoStartEnabled,
+                        currentPage: plcSystem.currentPage,
+                        cartItems: cart.length
+                    }
+                };
+                
+                console.log(`PLC操作日志: ${operation}`, logEntry);
+            }
+            
+            // ========== 原有轮胎商城功能 ==========
+            
+            // 更新购物车数量显示
+            function updateCartCount() {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                document.querySelector('.cart-count').textContent = totalItems;
+                return totalItems;
+            }
+            
+            // 计算购物车总金额
+            function calculateCartTotal() {
+                // 计算商品总价
+                let subtotal = 0;
+                cart.forEach(item => {
+                    subtotal += item.price * item.quantity;
+                });
+                
+                // 计算配送费用：购物车为空时为0，否则为80
+                const shipping = cart.length === 0 ? 0 : 80;
+                
+                // 计算安装费用：基于安装费用计算器的值
+                const installation = calculateInstallationFee();
+                
+                // 计算折扣
+                const discount = calculateDiscount(subtotal);
+                
+                // 计算总价
+                const total = subtotal + shipping + installation - discount;
+                
+                return {
+                    subtotal,
+                    shipping,
+                    installation,
+                    discount,
+                    total
+                };
+            }
+            
+            // 计算安装费用（基于安装费用计算器的值）
+            function calculateInstallationFee() {
+                // 如果购物车为空，安装费用为0
+                if (cart.length === 0) {
+                    return 0;
+                }
+                
+                const tireCountInput = document.getElementById('tire-count');
+                // 获取安装费用计算器中的轮胎数量
+                const tireCount = tireCountInput ? parseInt(tireCountInput.value) || 0 : 0;
+                const installationFeePerTire = 50;
+                
+                // 如果安装数量为0，则安装费用为0
+                if (tireCount === 0) {
+                    return 0;
+                }
+                
+                let installation = tireCount * installationFeePerTire;
+                
+                // 4个以上轮胎安装有优惠
+                if (tireCount >= 4) {
+                    installation -= 20;
+                }
+                
+                return installation;
+            }
+            
+            // 计算折扣
+            function calculateDiscount(subtotal) {
+                let discount = 0;
+                
+                // 满1000减50
+                if (subtotal >= 1000) {
+                    discount += 50;
+                }
+                
+                // 满3000减150
+                if (subtotal >= 3000) {
+                    discount += 100; // 总共减150
+                }
+                
+                return discount;
+            }
+            
+            // 更新步骤指示器
+            function updateSteps(currentPage) {
+                steps.forEach(step => step.classList.remove('active', 'completed'));
+                
+                if (currentPage === 'browse') {
+                    document.getElementById('step1').classList.add('active');
+                    progressLine.style.width = '0%';
+                } else if (currentPage === 'checkout') {
+                    document.getElementById('step1').classList.add('completed');
+                    document.getElementById('step2').classList.add('active');
+                    progressLine.style.width = '50%';
+                } else if (currentPage === 'success') {
+                    document.getElementById('step1').classList.add('completed');
+                    document.getElementById('step2').classList.add('completed');
+                    document.getElementById('step3').classList.add('active');
+                    progressLine.style.width = '100%';
+                }
+                
+                // 更新PLC当前页面状态
+                plcSystem.currentPage = currentPage;
+                updatePLCStatus();
+            }
+            
+            // 页面切换函数
+            function showPage(pageId) {
+                // 隐藏所有页面
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // 显示目标页面
+                const targetPage = document.getElementById(`${pageId}-page`);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                    
+                    // 更新步骤指示器
+                    updateSteps(pageId);
+                    
+                    // 滚动到页面顶部
+                    window.scrollTo({top: 0, behavior: 'smooth'});
+                    
+                    // 如果是下单支付页面，更新订单信息
+                    if (pageId === 'checkout') {
+                        updateOrderPage();
+                    }
+                    
+                    // 如果是成功页面，更新时间信息
+                    if (pageId === 'success') {
+                        updateSuccessPage();
+                        
+                        // 如果启用了自启动功能，在成功页面显示后自动启动
+                        if (plcSystem.autoStartEnabled) {
+                            setTimeout(() => {
+                                autoStartAfterPayment();
+                            }, 500);
+                        }
+                    }
+                }
+                
+                // 更新导航链接状态
+                navLinks.forEach(link => {
+                    if (link.getAttribute('data-page') === pageId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+            }
+            
+            // 更新下单支付页面
+            function updateOrderPage() {
+                // 更新订单摘要
+                updateOrderSummary();
+                
+                // 更新订单总计
+                updateOrderTotal();
+                
+                // 更新支付按钮状态
+                updateCheckoutButton();
+            }
+            
+            // 更新订单摘要
+            function updateOrderSummary() {
+                const container = document.getElementById('order-items-container');
+                if (!container) return;
+                
+                let html = '';
+                
+                if (cart.length === 0) {
+                    html = `
+                        <div class="empty-cart-message">
+                            <div class="empty-cart-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <p>您的购物车是空的</p>
+                        </div>
+                    `;
+                } else {
+                    cart.forEach(item => {
+                        const itemTotal = item.price * item.quantity;
+                        html += `
+                            <div class="order-item">
+                                <div class="item-details">
+                                    <div class="item-image">
+                                        <img src="${item.image}" alt="${item.name}">
+                                    </div>
+                                    <div>
+                                        <div class="item-name">${item.name}</div>
+                                        <div class="item-specs">尺寸: ${item.size} | 类型: ${item.type} | 数量: ${item.quantity}</div>
+                                    </div>
+                                </div>
+                                <div class="item-price">¥${itemTotal.toFixed(2)}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                container.innerHTML = html;
+            }
+            
+            // 更新订单总计
+            function updateOrderTotal() {
+                const totals = calculateCartTotal();
+                
+                // 更新订单页面总计
+                const subtotalElement = document.getElementById('subtotal-price');
+                const shippingElement = document.getElementById('shipping-price');
+                const installationElement = document.getElementById('installation-price');
+                const discountElement = document.getElementById('discount-price');
+                const totalElement = document.getElementById('total-price');
+                const checkoutButton = document.getElementById('confirm-payment');
+                
+                if (subtotalElement) subtotalElement.textContent = `¥${totals.subtotal.toFixed(2)}`;
+                if (shippingElement) shippingElement.textContent = `¥${totals.shipping.toFixed(2)}`;
+                if (installationElement) installationElement.textContent = `¥${totals.installation.toFixed(2)}`;
+                if (discountElement) discountElement.textContent = `-¥${totals.discount.toFixed(2)}`;
+                if (totalElement) totalElement.textContent = `¥${totals.total.toFixed(2)}`;
+                if (checkoutButton) checkoutButton.innerHTML = `<i class="fas fa-lock"></i> 确认支付 ¥${totals.total.toFixed(2)}`;
+                
+                // 更新购物车侧边栏总计
+                const cartTotalElement = document.getElementById('cart-sidebar-total');
+                if (cartTotalElement) cartTotalElement.textContent = `¥${totals.total.toFixed(2)}`;
+                
+                // 更新成功页面总计
+                const successTotalElement = document.getElementById('success-total');
+                if (successTotalElement) successTotalElement.textContent = `¥${totals.total.toFixed(2)}`;
+                
+                // 更新安装费用计算器显示
+                updateInstallationCalculator();
+            }
+            
+            // 更新安装费用计算器显示
+            function updateInstallationCalculator() {
+                const tireCountInput = document.getElementById('tire-count');
+                const resultDiv = document.getElementById('installation-cost');
+                
+                if (!tireCountInput || !resultDiv) return;
+                
+                // 计算购物车中轮胎总数量
+                const totalTiresInCart = cart.reduce((sum, item) => sum + item.quantity, 0);
+                
+                // 如果购物车为空，设置安装数量为0并禁用输入
+                if (cart.length === 0) {
+                    tireCountInput.value = 0;
+                    tireCountInput.disabled = true;
+                    resultDiv.innerHTML = '预估安装费: ¥0 (请先添加商品到购物车)';
+                } else {
+                    tireCountInput.disabled = false;
+                    // 如果当前值为0，设置为购物车中的轮胎总数
+                    if (parseInt(tireCountInput.value) === 0) {
+                        tireCountInput.value = totalTiresInCart;
+                    }
+                    
+                    // 限制最大值不超过购物车中的轮胎总数
+                    tireCountInput.max = totalTiresInCart;
+                    
+                    // 计算安装费用
+                    const installation = calculateInstallationFee();
+                    resultDiv.innerHTML = `预估安装费: ¥${installation} (最多可安装${totalTiresInCart}个轮胎)`;
+                }
+            }
+            
+            // 更新支付按钮状态
+            function updateCheckoutButton() {
+                const checkoutButton = document.getElementById('confirm-payment');
+                const sidebarCheckoutButton = document.getElementById('go-to-checkout-from-sidebar');
+                
+                // 如果购物车为空，禁用支付按钮
+                if (cart.length === 0) {
+                    if (checkoutButton) {
+                        checkoutButton.disabled = true;
+                        checkoutButton.innerHTML = '<i class="fas fa-lock"></i> 购物车为空，无法支付';
+                    }
+                    if (sidebarCheckoutButton) {
+                        sidebarCheckoutButton.disabled = true;
+                        sidebarCheckoutButton.innerHTML = '<i class="fas fa-lock"></i> 购物车为空';
+                    }
+                } else {
+                    const totals = calculateCartTotal();
+                    if (checkoutButton) {
+                        checkoutButton.disabled = false;
+                        checkoutButton.innerHTML = `<i class="fas fa-lock"></i> 确认支付 ¥${totals.total.toFixed(2)}`;
+                    }
+                    if (sidebarCheckoutButton) {
+                        sidebarCheckoutButton.disabled = false;
+                        sidebarCheckoutButton.innerHTML = '<i class="fas fa-lock"></i> 去结算';
+                    }
+                }
+            }
+            
+            // 更新成功页面信息
+            function updateSuccessPage() {
+                // 生成随机订单号
+                const now = new Date();
+                const orderNumber = 'TY' + now.getFullYear() + 
+                    String(now.getMonth() + 1).padStart(2, '0') + 
+                    String(now.getDate()).padStart(2, '0') + 
+                    String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+                document.getElementById('order-number').textContent = orderNumber;
+                
+                // 设置支付时间（实时）
+                const paymentTime = now.getFullYear() + '年' + 
+                    (now.getMonth() + 1) + '月' + 
+                    now.getDate() + '日 ' + 
+                    String(now.getHours()).padStart(2, '0') + ':' + 
+                    String(now.getMinutes()).padStart(2, '0');
+                document.getElementById('payment-time').textContent = paymentTime;
+                
+                // 设置支付方式
+                document.getElementById('payment-method').textContent = 
+                    currentOrder.paymentMethod === 'alipay' ? '支付宝支付' : 
+                    currentOrder.paymentMethod === 'wechat' ? '微信支付' : '银行卡支付';
+                
+                // 设置支付金额
+                const totals = calculateCartTotal();
+                document.getElementById('success-total').textContent = `¥${totals.total.toFixed(2)}`;
+                
+                // 设置收货地址
+                if (currentOrder.shippingInfo.address) {
+                    document.getElementById('success-address').textContent = 
+                        currentOrder.shippingInfo.address;
+                } else {
+                    document.getElementById('success-address').textContent = '北京市朝阳区建国路88号SOHO现代城C座1001室';
+                }
+                
+                // 设置预计送达日期（实时计算，3-5天后）
+                const deliveryDate = new Date();
+                deliveryDate.setDate(deliveryDate.getDate() + 3);
+                const deliveryDateEnd = new Date();
+                deliveryDateEnd.setDate(deliveryDateEnd.getDate() + 5);
+                
+                const deliveryStr = deliveryDate.getFullYear() + '年' + 
+                    (deliveryDate.getMonth() + 1) + '月' + 
+                    deliveryDate.getDate() + '日 - ' + 
+                    deliveryDateEnd.getFullYear() + '年' + 
+                    (deliveryDateEnd.getMonth() + 1) + '月' + 
+                    deliveryDateEnd.getDate() + '日';
+                document.getElementById('delivery-date').textContent = deliveryStr;
+                
+                // 更新成功页面的订单商品列表
+                updateSuccessOrderItems();
+            }
+            
+            // 更新成功页面的订单商品列表
+            function updateSuccessOrderItems() {
+                const container = document.getElementById('success-order-items');
+                if (!container) return;
+                
+                let html = '<h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--dark);">商品清单</h3>';
+                
+                if (cart.length === 0) {
+                    html += `
+                        <div class="empty-cart-message" style="padding: 10px;">
+                            <p>暂无商品信息</p>
+                        </div>
+                    `;
+                } else {
+                    cart.forEach(item => {
+                        const itemTotal = item.price * item.quantity;
+                        html += `
+                            <div class="order-item">
+                                <div class="item-details">
+                                    <div class="item-image">
+                                        <img src="${item.image}" alt="${item.name}">
+                                    </div>
+                                    <div>
+                                        <div class="item-name">${item.name}</div>
+                                        <div class="item-specs">尺寸: ${item.size} | 类型: ${item.type} | 数量: ${item.quantity}</div>
+                                    </div>
+                                </div>
+                                <div class="item-price">¥${itemTotal.toFixed(2)}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                container.innerHTML = html;
+            }
+            
+            // 显示提示信息
+            function showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : '#212529'};
+                    color: ${type === 'warning' ? '#212529' : 'white'};
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 10000;
+                    transform: translateX(150%);
+                    transition: transform 0.3s ease;
+                `;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => toast.style.transform = 'translateX(0)', 10);
+                setTimeout(() => {
+                    toast.style.transform = 'translateX(150%)';
+                    setTimeout(() => document.body.removeChild(toast), 300);
+                }, 3000);
+            }
+            
+            // ========== 购物车侧边栏功能 ==========
+            
+            // 更新侧边栏购物车内容
+            function updateCartSidebar() {
+                const container = document.getElementById('cart-items-container');
+                const totalElement = document.getElementById('cart-sidebar-total');
+                
+                if (cart.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-cart-message">
+                            <div class="empty-cart-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <p>购物车是空的</p>
+                            <button class="btn btn-primary" id="continue-shopping-from-sidebar" style="margin-top: 15px;">
+                                <i class="fas fa-store"></i> 去逛逛
+                            </button>
+                        </div>
+                    `;
+                    
+                    totalElement.textContent = '¥0';
+                    
+                    // 添加继续购物按钮事件
+                    const continueBtn = container.querySelector('#continue-shopping-from-sidebar');
+                    if (continueBtn) {
+                        continueBtn.addEventListener('click', () => {
+                            showPage('browse');
+                            closeCartSidebar();
+                        });
+                    }
+                    
+                    return;
+                }
+                
+                const totals = calculateCartTotal();
+                let html = '';
+                
+                cart.forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    
+                    html += `
+                        <div class="cart-sidebar-item" style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--light-gray);">
+                            <div style="width: 60px; height: 60px; border-radius: 8px; overflow: hidden; margin-right: 15px;">
+                                <img src="${item.image}" style="width: 100%; height: 100%; object-fit: cover;" alt="${item.name}">
+                            </div>
+                            <div style="flex-grow: 1;">
+                                <div style="font-weight: 600; margin-bottom: 5px;">${item.name}</div>
+                                <div style="font-size: 0.9rem; color: var(--gray);">${item.size} | ${item.type}</div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px;">
+                                    <div style="display: flex; align-items: center;">
+                                        <button class="btn-quantity" data-index="${index}" data-action="decrease" style="background: var(--light-gray); border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">-</button>
+                                        <span style="margin: 0 12px; font-weight: 600;">${item.quantity}</span>
+                                        <button class="btn-quantity" data-index="${index}" data-action="increase" style="background: var(--light-gray); border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">+</button>
+                                    </div>
+                                    <div style="font-weight: 700; color: var(--primary);">¥${itemTotal.toFixed(2)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                totalElement.textContent = `¥${totals.total.toFixed(2)}`;
+                
+                // 为数量按钮绑定事件
+                document.querySelectorAll('.btn-quantity').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        const action = this.getAttribute('data-action');
+                        
+                        if (action === 'increase') {
+                            cart[index].quantity += 1;
+                        } else if (action === 'decrease') {
+                            if (cart[index].quantity > 1) {
+                                cart[index].quantity -= 1;
+                            } else {
+                                // 数量为1时再次减少则移除商品
+                                if (confirm(`是否从购物车移除 "${cart[index].name}"？`)) {
+                                    cart.splice(index, 1);
+                                }
+                            }
+                        }
+                        
+                        updateCartCount();
+                        updateCartSidebar();
+                        updateOrderPage(); // 更新订单页面
+                        updatePLCStatus(); // 更新PLC状态
+                        showToast('购物车已更新', 'success');
+                    });
+                });
+            }
+            
+            // 关闭购物车侧边栏
+            function closeCartSidebar() {
+                cartSidebar.classList.remove('active');
+                cartOverlay.classList.remove('active');
+            }
+            
+            // ========== 轮胎安装计算器 ==========
+            
+            function initTireCalculator() {
+                const tireCountInput = document.getElementById('tire-count');
+                const resultDiv = document.getElementById('installation-cost');
+                
+                if (!tireCountInput || !resultDiv) return;
+                
+                function calculate() {
+                    const installation = calculateInstallationFee();
+                    const totalTiresInCart = cart.reduce((sum, item) => sum + item.quantity, 0);
+                    
+                    if (cart.length === 0) {
+                        resultDiv.innerHTML = '预估安装费: ¥0 (请先添加商品到购物车)';
+                    } else {
+                        resultDiv.innerHTML = `预估安装费: ¥${installation}`;
+                    }
+                    
+                    // 更新订单总计中的安装费用
+                    updateOrderTotal();
+                }
+                
+                tireCountInput.addEventListener('input', calculate);
+                calculate(); // 初始计算
+            }
+            
+            // ========== 智能地址填充功能 ==========
+            
+            function initAddressSuggestion() {
+                const addressBtn = document.getElementById('address-suggestion');
+                if (!addressBtn) return;
+                
+                addressBtn.addEventListener('click', function() {
+                    const savedAddress = localStorage.getItem('userAddress');
+                    if (savedAddress) {
+                        try {
+                            const address = JSON.parse(savedAddress);
+                            document.getElementById('full-name').value = address.name || '';
+                            document.getElementById('phone').value = address.phone || '';
+                            document.getElementById('address').value = address.address || '';
+                            showToast('地址已自动填充！', 'success');
+                        } catch (e) {
+                            showToast('地址数据格式错误', 'error');
+                        }
+                    } else {
+                        showToast('未找到保存的地址，请手动填写', 'info');
+                    }
+                });
+            }
+            
+            // ========== 产品对比功能 ==========
+            
+            function initProductComparison() {
+                document.querySelectorAll('.compare-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        const productId = this.getAttribute('data-product-id');
+                        
+                        if (this.checked) {
+                            if (comparedProducts.size >= 3) {
+                                this.checked = false;
+                                showToast('最多可对比3个产品', 'warning');
+                                return;
+                            }
+                            comparedProducts.add(productId);
+                            this.closest('.product-card').style.boxShadow = '0 0 0 2px var(--accent)';
+                        } else {
+                            comparedProducts.delete(productId);
+                            this.closest('.product-card').style.boxShadow = '';
+                        }
+                    });
+                });
+            }
+            
+            // ========== 事件监听器绑定 ==========
+            
+            // 初始化购物车数量
+            updateCartCount();
+            
+            // 初始化PLC系统
+            initPLCSystem();
+            
+            // PLC控制面板切换
+            plcPanelToggle.addEventListener('click', function() {
+                plcPanel.classList.toggle('collapsed');
+                this.innerHTML = plcPanel.classList.contains('collapsed') ? 
+                    '<i class="fas fa-chevron-left"></i>' : 
+                    '<i class="fas fa-chevron-right"></i>';
+            });
+            
+            // PLC按钮事件
+            startBtn.addEventListener('click', startPLCSystem);
+            stopBtn.addEventListener('click', stopPLCSystem);
+            resetBtn.addEventListener('click', resetPLCSystem);
+            emergencyBtn.addEventListener('click', emergencyStopPLC);
+            
+            // 自启动开关事件
+            autoStartToggle.addEventListener('change', toggleAutoStart);
+            
+            // 导航链接点击事件
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    
+                    // 如果要切换到下单支付页面，确保购物车不为空
+                    if (pageId === 'checkout' && cart.length === 0) {
+                        showToast('您的购物车是空的，请先添加商品', 'info');
+                        return;
+                    }
+                    
+                    // 如果要切换到成功页面，确保从支付页面跳转
+                    if (pageId === 'success' && !document.getElementById('checkout-page').classList.contains('active')) {
+                        showToast('请先完成支付流程', 'info');
+                        return;
+                    }
+                    
+                    showPage(pageId);
+                });
+            });
+            
+            // Logo点击事件
+            logo.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('browse');
+            });
+            
+            // 步骤指示器点击事件
+            steps.forEach(step => {
+                step.addEventListener('click', function() {
+                    const stepId = this.id;
+                    
+                    if (stepId === 'step1') {
+                        showPage('browse');
+                    } else if (stepId === 'step2') {
+                        if (cart.length > 0) {
+                            showPage('checkout');
+                        } else {
+                            showToast('请先添加商品到购物车', 'info');
+                        }
+                    } else if (stepId === 'step3') {
+                        // 只有从支付页面才能到成功页面
+                        if (document.getElementById('checkout-page').classList.contains('active')) {
+                            showPage('success');
+                        } else {
+                            showToast('请先完成支付流程', 'info');
+                        }
+                    }
+                });
+            });
+            
+            // 加入购物车按钮点击事件
+            document.querySelectorAll('.buy-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = this.getAttribute('data-product-id');
+                    const productName = this.getAttribute('data-product');
+                    const productPrice = parseFloat(this.getAttribute('data-price'));
+                    const productImage = this.getAttribute('data-image');
+                    const productSize = this.getAttribute('data-size');
+                    const productType = this.getAttribute('data-type');
+                    
+                    // 查找商品是否已在购物车中
+                    const existingItem = cart.find(item => item.id == productId);
+                    
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        cart.push({
+                            id: parseInt(productId),
+                            name: productName,
+                            price: productPrice,
+                            quantity: 1,
+                            size: productSize,
+                            type: productType,
+                            image: productImage
+                        });
+                    }
+                    
+                    // 更新购物车数量
+                    updateCartCount();
+                    
+                    // 更新购物车侧边栏
+                    updateCartSidebar();
+                    
+                    // 更新安装费用计算器（因为购物车不为空了）
+                    updateInstallationCalculator();
+                    
+                    // 更新支付按钮状态
+                    updateCheckoutButton();
+                    
+                    // 更新PLC状态
+                    updatePLCStatus();
+                    
+                    // 显示添加成功反馈
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i> 已添加';
+                    this.style.backgroundColor = '#28a745';
+                    
+                    // 2秒后恢复原状
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.style.backgroundColor = '';
+                    }, 2000);
+                    
+                    showToast(`"${productName}" 已添加到购物车`, 'success');
+                });
+            });
+            
+            // 继续前往支付按钮
+            document.getElementById('continue-to-checkout').addEventListener('click', function() {
+                if (cart.length === 0) {
+                    showToast('您的购物车是空的，请先添加商品', 'info');
+                    return;
+                }
+                showPage('checkout');
+            });
+            
+            // 返回浏览商品按钮
+            document.getElementById('back-to-browse').addEventListener('click', function() {
+                showPage('browse');
+            });
+            
+            // 支付方式选择
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除其他选项的选择状态
+                    document.querySelectorAll('.payment-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        const radio = opt.querySelector('input[type="radio"]');
+                        if (radio) radio.checked = false;
+                    });
+                    
+                    // 设置当前选项为选中状态
+                    this.classList.add('selected');
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                    
+                    // 更新当前订单的支付方式
+                    currentOrder.paymentMethod = this.getAttribute('data-method');
+                });
+            });
+            
+            // 确认支付按钮
+            document.getElementById('confirm-payment').addEventListener('click', function() {
+                // 如果购物车为空，不能支付
+                if (cart.length === 0) {
+                    showToast('您的购物车是空的，无法支付', 'error');
+                    return;
+                }
+                
+                // 获取表单信息
+                const fullName = document.getElementById('full-name').value;
+                const phone = document.getElementById('phone').value;
+                const address = document.getElementById('address').value;
+                const email = document.getElementById('email').value;
+                
+                // 简单验证
+                if (!fullName || !phone || !address) {
+                    showToast('请填写完整的收货信息（姓名、手机、地址）', 'error');
+                    return;
+                }
+                
+                // 手机号格式验证
+                const phoneRegex = /^1[3-9]\d{9}$/;
+                if (!phoneRegex.test(phone)) {
+                    showToast('请输入有效的手机号码', 'error');
+                    return;
+                }
+                
+                // 保存收货信息
+                currentOrder.shippingInfo = {
+                    name: fullName,
+                    phone: phone,
+                    email: email,
+                    address: address
+                };
+                
+                // 保存地址到本地存储（用于智能填充）
+                localStorage.setItem('userAddress', JSON.stringify({
+                    name: fullName,
+                    phone: phone,
+                    address: address
+                }));
+                
+                // 模拟支付处理
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 支付处理中...';
+                this.disabled = true;
+                
+                // 模拟2秒支付处理时间
+                setTimeout(() => {
+                    // 切换到支付成功页面
+                    showPage('success');
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                    
+                    // 清空购物车（实际应用中可能应该在支付确认后再清空）
+                    cart = [];
+                    updateCartCount();
+                    updateCartSidebar();
+                    updateInstallationCalculator();
+                    updateCheckoutButton();
+                    updatePLCStatus(); // 更新PLC状态
+                    
+                    showToast('支付成功！订单已确认。', 'success');
+                    
+                    // 记录支付成功日志
+                    logPLCOperation('支付成功');
+                }, 2000);
+            });
+            
+            // 成功页面按钮
+            document.getElementById('continue-shopping').addEventListener('click', function() {
+                showPage('browse');
+                showToast('可以开始新的购物了', 'info');
+            });
+            
+            document.getElementById('view-order').addEventListener('click', function() {
+                alert('订单详情功能正在开发中...\n订单编号: ' + document.getElementById('order-number').textContent);
+            });
+            
+            document.getElementById('download-invoice').addEventListener('click', function() {
+                alert('电子发票下载功能正在开发中...\n支付金额: ' + document.getElementById('success-total').textContent);
+            });
+            
+            // 购物车图标点击事件（打开侧边栏）
+            cartIconLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                updateCartSidebar();
+                cartSidebar.classList.add('active');
+                cartOverlay.classList.add('active');
+            });
+            
+            // 关闭购物车侧边栏按钮
+            document.getElementById('close-cart').addEventListener('click', closeCartSidebar);
+            
+            // 购物车遮罩层点击事件
+            cartOverlay.addEventListener('click', closeCartSidebar);
+            
+            // 从侧边栏去结算按钮
+            document.getElementById('go-to-checkout-from-sidebar').addEventListener('click', function() {
+                closeCartSidebar();
+                if (cart.length > 0) {
+                    showPage('checkout');
+                } else {
+                    showToast('您的购物车是空的，请先添加商品', 'info');
+                }
+            });
+            
+            // ========== 初始化功能模块 ==========
+            initTireCalculator();
+            initAddressSuggestion();
+            initProductComparison();
+            
+            // 初始更新购物车侧边栏
+            updateCartSidebar();
+            
+            // 初始更新订单页面
+            updateOrderPage();
+            
+            // 初始更新支付按钮状态
+            updateCheckoutButton();
+            
+            // 初始更新安装费用计算器
+            updateInstallationCalculator();
+            
+            // ========== 初始页面显示 ==========
+            showPage('browse');
+        });
+    </script>
+</body>
+</html>
